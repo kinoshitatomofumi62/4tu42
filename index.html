@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎒 ４つの４ 算数パズル （学校・オフライン版）</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background-color: #fffaf7;
+      color: #1e293b;
+      margin: 0;
+      padding: 0;
+      line-height: 1.5;
+    }
+    .wrapper {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #ffedd5;
+      background-color: rgba(255, 255, 255, 0.98);
+      padding: 10px 16px;
+      border-radius: 16px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      margin-bottom: 12px;
+    }
+    .header-title h1 {
+      font-size: 16px;
+      font-weight: 900;
+      color: #1e1b4b;
+      margin: 0;
+    }
+    .header-desc {
+      font-size: 10px;
+      color: #64748b;
+      margin: 2px 0 0 0;
+    }
+    .clear-badge-box {
+      text-align: right;
+    }
+    .clear-badge-lbl {
+      font-size: 9px;
+      color: #64748b;
+      margin: 0;
+    }
+    .clear-badge-val {
+      font-size: 18px;
+      font-weight: 900;
+      color: #10b981;
+      margin: 0;
+    }
+    .columns {
+      display: grid;
+      grid-template-columns: 4.5fr 7.5fr;
+      gap: 12px;
+    }
+    @media (max-width: 768px) {
+      .columns {
+        display: flex;
+        flex-direction: column;
+      }
+    }
+    .panel {
+      background: #ffffff;
+      border: 1px solid #f1f5f9;
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .panel-title {
+      font-size: 12px;
+      font-weight: 900;
+      color: #1e1b4b;
+      margin: 0;
+    }
+    .panel-subtitle {
+      font-size: 10px;
+      color: #94a3b8;
+    }
+    .status-labels {
+      display: flex;
+      gap: 8px;
+      font-size: 9px;
+    }
+    .dot-green { display: inline-block; width: 8px; height: 8px; background: #10b981; border-radius: 50%; }
+    .dot-gray { display: inline-block; width: 8px; height: 8px; background: #e2e8f0; border-radius: 50%; }
+    .target-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 4px;
+    }
+    .target-btn {
+      aspect-ratio: 1;
+      font-size: 11px;
+      font-weight: bold;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+      background: white;
+      cursor: pointer;
+    }
+    .target-btn.completed {
+      background: #10b981;
+      color: white;
+      border-color: #059669;
+    }
+    .target-btn.active {
+      background: #f5f3ff;
+      color: #4f46e5;
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+    }
+    .hover-panel {
+      margin-top: 10px;
+      background: #f5f3ff;
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      text-align: center;
+    }
+    .machine-top {
+      display: flex;
+      justify-content: space-between;
+    }
+    .target-number-val {
+      font-size: 28px;
+      font-weight: 900;
+    }
+    .waza-box {
+      background: #f5f3ff;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 11px;
+      margin-bottom: 10px;
+    }
+    .waza-title { font-weight: bold; margin: 0 0 4px 0; }
+    .waza-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+    .formula-input {
+      width: 100%;
+      font-size: 20px;
+      text-align: center;
+      padding: 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+    }
+    .shortcuts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      justify-content: center;
+      margin: 8px 0;
+    }
+    .shortcut-btn {
+      padding: 4px 8px;
+      background: white;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .quick-alert {
+      font-size: 11px;
+      text-align: center;
+      padding: 6px;
+      background: #f1f5f9;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    .quick-alert.ok { background: #d1fae5; color: #065f46; }
+    .btn-submit {
+      width: 100%;
+      padding: 10px;
+      background: #4f46e5;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .result-section { margin-top: 10px; }
+    .result-card { padding: 10px; border-radius: 8px; font-size: 12px; }
+    .result-card.success { background: #d1fae5; color: #065f46; }
+    .result-card.fail { background: #ffedd5; color: #7c2d12; }
+    .result-card.error { background: #ffe4e6; color: #9e1a1a; }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <header>
+      <div class="header-title">
+        <h1>🎒 ４つの４ 算数パズル （学校・オフライン版）</h1>
+        <p class="header-desc">ネット制限がある学校のパソコンやタブレットでも、100%動くパズルお持ち帰りセット！</p>
+      </div>
+      <div class="clear-badge-box">
+        <p class="clear-badge-lbl">現在のクリア数</p>
+        <p id="header-clear-count" class="clear-badge-val">0 / 100</p>
+      </div>
+    </header>
+
+    <div class="columns">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">🎯 ぼうけんのマップ（1〜100）</h2>
+          <div class="status-labels">
+            <span><span class="dot-green"></span>完了</span>
+            <span><span class="dot-gray"></span>未</span>
+          </div>
+        </div>
+        <div id="target-grid-container" class="target-grid"></div>
+        <div id="hover-panel" class="hover-panel">💡 マスをクリックして「めざす数字」を設定してね！</div>
+      </div>
+
+      <div class="panel">
+        <div class="machine-top">
+          <h2 class="panel-title">🧪 よんよん式マシーン</h2>
+          <div>
+            <span style="font-size:10px; color:#4f46e5;">めざす数字</span>
+            <div id="active-target-display" class="target-number-val">1</div>
+          </div>
+        </div>
+
+        <div class="waza-box">
+          <div class="waza-title">💡 特別な計算（ワザ）</div>
+          <div class="waza-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px;">
+            <div>・<b>√4</b> = 2</div>
+            <div>・<b>4!</b> = 24</div>
+            <div>・<b>.4</b> = 0.4</div>
+            <div>・<b>4%</b> = 0.04</div>
+            <div>・<b>4^4</b> = 256</div>
+            <div>・<b>[ ] / floor()</b> (切り捨て)</div>
+            <div>・<b>4 / .4</b> = 10</div>
+            <div>・<b>4 / 4%</b> = 100</div>
+            <div>・<b>[√44] + 4!</b> = 30</div>
+          </div>
+        </div>
+
+        <div style="text-align:center;">
+          <input id="formula-input" type="text" placeholder="4 + 4 - 4 / 4" class="formula-input" autocomplete="off" />
+          <div class="shortcuts">
+            <button onclick="insertSymbol('4')" class="shortcut-btn">4</button>
+            <button onclick="insertSymbol(' + ')" class="shortcut-btn">+</button>
+            <button onclick="insertSymbol(' - ')" class="shortcut-btn">-</button>
+            <button onclick="insertSymbol(' * ')" class="shortcut-btn">×</button>
+            <button onclick="insertSymbol(' / ')" class="shortcut-btn">÷</button>
+            <button onclick="insertSymbol('(')" class="shortcut-btn">(</button>
+            <button onclick="insertSymbol(')')" class="shortcut-btn">)</button>
+            <button onclick="insertSymbol(' [ ')" class="shortcut-btn">[</button>
+            <button onclick="insertSymbol(' ] ')" class="shortcut-btn">]</button>
+            <button onclick="insertSymbol('.4')" class="shortcut-btn">.4</button>
+            <button onclick="insertSymbol('√4')" class="shortcut-btn">√4</button>
+            <button onclick="insertSymbol('4!')" class="shortcut-btn">4!</button>
+            <button onclick="insertSymbol('%')" class="shortcut-btn">%</button>
+            <button onclick="insertSymbol(' ^ ')" class="shortcut-btn">^</button>
+          </div>
+        </div>
+
+        <div id="quick-alert" class="quick-alert">「4」をちょうど4こならべてつくろう！</div>
+        <button id="btn-submit" class="btn-submit">🚀 判定する！</button>
+        <div id="result-area" class="result-section"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let completedList = {};
+    let activeTarget = 1;
+
+    const container = document.getElementById("target-grid-container");
+    const activeTargetDisplay = document.getElementById("active-target-display");
+    const formulaInput = document.getElementById("formula-input");
+    const headerClearCount = document.getElementById("header-clear-count");
+    const quickAlert = document.getElementById("quick-alert");
+    const resultArea = document.getElementById("result-area");
+    const hoverPanel = document.getElementById("hover-panel");
+
+    const saved = localStorage.getItem("yonyon_offline_save");
+    if (saved) {
+      try { completedList = JSON.parse(saved); } catch(e){}
+    }
+
+    function renderGrid() {
+      container.innerHTML = "";
+      let clearCount = 0;
+      for (let i = 1; i <= 100; i++) {
+        const completed = completedList[i];
+        if (completed) clearCount++;
+        const btn = document.createElement("button");
+        btn.innerHTML = i;
+        btn.className = "target-btn";
+        if (completed) btn.className += " completed";
+        else if (activeTarget === i) btn.className += " active";
+
+        btn.onclick = () => {
+          activeTarget = i;
+          renderGrid();
+          activeTargetDisplay.innerText = i;
+        };
+        btn.onmouseenter = () => {
+          if (completed) hoverPanel.innerHTML = "🌟 つくった式: " + completed.formula;
+          else hoverPanel.innerText = "🚀 「" + i + "」はまだクリアしてないよ！";
+        };
+        container.appendChild(btn);
+      }
+      headerClearCount.innerText = clearCount + " / 100 問クリア！";
+    }
+
+    window.insertSymbol = function(symbol) {
+      formulaInput.value += symbol;
+      formulaInput.focus();
+      checkFormulaRealtime();
+    }
+
+    function checkFormulaRealtime() {
+      const val = formulaInput.value.replace(/\s+/g, "");
+      const fours = (val.match(/4/g) || []).length;
+      if (fours === 4) {
+        quickAlert.className = "quick-alert ok";
+        quickAlert.innerText = "✨ 「4」がちょうど4こ使われているよ！判定してみよう！";
+      } else {
+        quickAlert.className = "quick-alert";
+        quickAlert.innerText = "🚨 「4」の数が 4個 必要です（現在: " + fours + " 個）";
+      }
+    }
+    formulaInput.oninput = checkFormulaRealtime;
+
+    document.getElementById("btn-submit").onclick = () => {
+      const expr = formulaInput.value;
+      const target = activeTarget;
+      if (!expr.trim()) { alert("式を入力してね！"); return; }
+      const res = evaluateFormula(expr, target);
+
+      if (!res.isValid) {
+        resultArea.innerHTML = '<div class="result-card error">⚠️ ' + res.err + '</div>';
+        return;
+      }
+      if (res.isMatch) {
+        completedList[target] = { formula: expr.trim(), createdAt: new Date().toISOString() };
+        localStorage.setItem("yonyon_offline_save", JSON.stringify(completedList));
+        resultArea.innerHTML = '<div class="result-card success"><h3>大せいかい！🎉</h3>' + expr + ' = ' + res.calculatedValue + '</div>';
+        renderGrid();
+      } else {
+        resultArea.innerHTML = '<div class="result-card fail"><h3>おしい！🤔</h3>' + expr + ' = ' + res.calculatedValue + '</div>';
+      }
+    };
+
+    function evaluateFormula(expr, target) {
+      const cleaned = expr.replace(/\s+/g, '');
+      const withTimes = cleaned.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/ー/g, '-').replace(/（/g, '(').replace(/）/g, ')').replace(/［/g, '[').replace(/］/g, ']');
+      
+      if (/[0-35-9]/.test(withTimes.replace(/floor/gi, ""))) {
+        return { isValid: false, err: "「4」以外の数字は使えないよ（floor以外の文字は使えません）！" };
+      }
+      const fours = (withTimes.match(/4/g) || []).length;
+      if (fours !== 4) {
+        return { isValid: false, err: "「4」をちょうど4個使ってね！" };
+      }
+
+      class Parser {
+        constructor(expression) {
+          this.tokens = this.tokenize(expression);
+          this.pos = 0;
+        }
+
+        tokenize(expr) {
+          const list = [];
+          let i = 0;
+          while (i < expr.length) {
+            const char = expr[i];
+            if (/\s/.test(char)) { i++; continue; }
+            if (char === "√" || char === "v") { list.push("√"); i++; continue; }
+            if (char === "!") { list.push("!"); i++; continue; }
+            if (char === "+" || char === "-" || char === "*" || char === "/" || char === "(" || char === ")" || char === "%" || char === "^" || char === "[" || char === "]") {
+              list.push(char); i++; continue;
+            }
+            if (/[0-9.]/.test(char)) {
+              let numStr = "";
+              while (i < expr.length && /[0-9.]/.test(expr[i])) {
+                numStr += expr[i]; i++;
+              }
+              list.push(numStr); continue;
+            }
+            if (expr.substring(i, i + 4).toLowerCase() === "sqrt") {
+              list.push("√"); i += 4; continue;
+            }
+            list.push(char); i++;
+          }
+          return list;
+        }
+
+        peek() { return this.pos < this.tokens.length ? this.tokens[this.pos] : null; }
+        consume(expected) {
+          const tok = this.peek();
+          if (expected !== undefined && tok !== expected) { throw new Error("Expected '" + expected + "' but got '" + tok + "'"); }
+          this.pos++; return tok || "";
+        }
+
+        parseExpression() {
+          let val = this.parseTerm();
+          while (true) {
+            const tok = this.peek();
+            if (tok === "+") { this.consume(); val += this.parseTerm(); }
+            else if (tok === "-") { this.consume(); val -= this.parseTerm(); }
+            else { break; }
+          }
+          return val;
+        }
+
+        parseTerm() {
+          let val = this.parsePower();
+          while (true) {
+            const tok = this.peek();
+            if (tok === "*") { this.consume(); val *= this.parsePower(); }
+            else if (tok === "/") {
+              this.consume();
+              const divisor = this.parsePower();
+              if (divisor === 0) { throw new Error("ゼロ除算はできません。"); }
+              val /= divisor;
+            } else { break; }
+          }
+          return val;
+        }
+
+        parsePower() {
+          let val = this.parseFactor();
+          while (this.peek() === "^") {
+            this.consume();
+            const exponent = this.parsePower();
+            val = Math.pow(val, exponent);
+          }
+          return val;
+        }
+
+        parseFactor() {
+          let val = this.parseUnary();
+          while (true) {
+            const tok = this.peek();
+            if (tok === "!") {
+              this.consume();
+              if (this.peek() === "!") {
+                this.consume();
+                val = this.factorial(val, true);
+              } else {
+                val = this.factorial(val, false);
+              }
+            } else if (tok === "%") {
+              this.consume();
+              val = val / 100;
+            } else { break; }
+          }
+          return val;
+        }
+
+        parseUnary() {
+          const tok = this.peek();
+          if (tok === "-") { this.consume(); return -this.parseUnary(); }
+          if (tok === "√") {
+            this.consume();
+            const inner = this.parseUnary();
+            if (inner < 0) { throw new Error("負の平方根は計算できません。"); }
+            return Math.sqrt(inner);
+          }
+          return this.parsePrimary();
+        }
+
+        parsePrimary() {
+          const tok = this.peek();
+          if (tok === "(") {
+            this.consume();
+            const val = this.parseExpression();
+            this.consume(")");
+            return val;
+          }
+          if (tok === "[") {
+            this.consume();
+            const val = this.parseExpression();
+            this.consume("]");
+            return Math.floor(val);
+          }
+          if (tok && /[0-9.]/.test(tok[0])) {
+            this.consume();
+            const val = parseFloat(tok);
+            if (isNaN(val)) { throw new Error("不正な数値: " + tok); }
+            return val;
+          }
+          throw new Error("想定外の記号: " + (tok || "末尾"));
+        }
+
+        factorial(n, isDouble) {
+          const rounded = Math.round(n);
+          if (Math.abs(n - rounded) > 1e-9) { throw new Error("小数の階乗は計算できません: " + n); }
+          if (rounded < 0) { throw new Error("負の階乗は計算できません。"); }
+          if (rounded > 170) { throw new Error("数値が大きすぎて階乗できません。"); }
+          if (isDouble) {
+            let res = 1;
+            for (let i = rounded; i >= 1; i -= 2) { res *= i; }
+            return res;
+          } else {
+            let res = 1;
+            for (let i = 2; i <= rounded; i++) { res *= i; }
+            return res;
+          }
+        }
+      }
+
+      function convertFloorToBracket(s) {
+        let index = s.search(/floor(/i);
+        while (index !== -1) {
+          let openCount = 0;
+          let foundClose = false;
+          let i = index + 5;
+          for (; i < s.length; i++) {
+            if (s[i] === "(") { openCount++; }
+            else if (s[i] === ")") {
+              if (openCount === 0) {
+                s = s.substring(0, index) + "[" + s.substring(index + 6, i) + "]" + s.substring(i + 1);
+                foundClose = true;
+                break;
+              } else { openCount--; }
+            }
+          }
+          if (!foundClose) { s = s.substring(0, index) + "[" + s.substring(index + 6); }
+          index = s.search(/floor(/i);
+        }
+        return s;
+      }
+
+      let s = withTimes;
+      s = convertFloorToBracket(s);
+      
+      s = s.replace(/0\.4\.\.\.+/g, "(4/9)")
+           .replace(/\.4\.\.\.+/g, "(4/9)")
+           .replace(/0\.4_bar/g, "(4/9)")
+           .replace(/\.4_bar/g, "(4/9)")
+           .replace(/0\.\\dot\{4\}/g, "(4/9)")
+           .replace(/\\.\\dot\{4\}/g, "(4/9)");
+
+      s = s.replace(/(\d)\(/g, "$1*(");
+      s = s.replace(/\)(\d)/g, ")*$1");
+      s = s.replace(/\)\( /g, ")*(");
+      s = s.replace(/(\d)√/g, "$1*√");
+      s = s.replace(/\)√/g, ")*√");
+
+      s = s.replace(/(\d)\[/g, "$1*[");
+      s = s.replace(/\](\d)/g, "]*$1");
+      s = s.replace(/\]\[/g, "]*[");
+      s = s.replace(/\]\(/g, "]*(");
+      s = s.replace(/\)\[/g, ")*[");
+      s = s.replace(/\]√/g, "]*√");
+
+      try {
+        const parser = new Parser(s);
+        const result = parser.parseExpression();
+        const isMatch = Math.abs(result - target) < 1e-9;
+        return { isValid: true, isMatch: isMatch, calculatedValue: parseFloat(result.toFixed(4)) };
+      } catch (e) {
+        return { isValid: false, err: "式の計算でエラーが起きたよ！: " + e.message };
+      }
+    }
+
+    renderGrid();
+  </script>
+</body>
+</html>
